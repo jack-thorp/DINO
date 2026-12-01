@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#062c4b" />
+    <title>Wahoo Timer</title>
+    <link rel="stylesheet" href="styles.css?v=29" />
+  </head>
+  <body>
+    <main class="timer-app" aria-label="Wahoo fishing timer">
+      <section class="scene-panel" aria-label="Fishing timer">
+        <canvas id="scene" aria-label="Pixel-art fishing boat on the ocean"></canvas>
+        <div class="scene-content">
+          <div class="timer-lockup">
+            <p class="timer-label">Focus Session</p>
+            <div id="timer" class="timer" aria-live="polite">30:00</div>
+            <div class="timer-divider"></div>
+          </div>
+        </div>
+        <aside id="catch-reveal" class="catch-reveal" aria-live="polite" aria-atomic="true">
+          <img id="caught-fish-image" class="caught-fish-image" src="" alt="" />
+          <p id="catch-message" class="catch-message"></p>
+        </aside>
+      </section>
+
+      <section class="catch-panel" aria-labelledby="catch-title">
+        <div class="catch-heading">
+          <h1 id="catch-title">Catch Log</h1>
+        </div>
+        <div class="table-wrap">
+          <table id="catch-table">
+            <thead>
+              <tr>
+                <th scope="col">Fish</th>
+                <th scope="col">Weight</th>
+              </tr>
+            </thead>
+            <tbody id="catch-table-body">
+              <tr class="empty-row">
+                <td colspan="2">Finish a session to make your first catch.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="app.js?v=35"></script>
+  </body>
+</html>
