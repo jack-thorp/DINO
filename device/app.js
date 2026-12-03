@@ -1,10 +1,11 @@
 const SESSION_SECONDS = 30 * 60;
-const MAX_VISIBLE_CATCHES = 6;
+const MAX_VISIBLE_CATCHES = 8;
 const MAX_DOCK_CATCHES = 4;
 const LARGE_DOCK_CATCH_LENGTH = 78;
 const WEIGH_STATION_REFERENCE_LENGTH = 144;
 const DOCK_REFERENCE_LENGTH = 110;
 
+// contains types of fishes, link to image, and min/max weight and length for "scoring" and image rendering
 const fishTypes = [
   { name: "Blue Marlin", min: 150, max: 700, lengthMin: 72, lengthMax: 144, image: "../images/fishes/blue marlin.png" },
   { name: "White Marlin", min: 40, max: 150, lengthMin: 50, lengthMax: 98, image: "../images/fishes/white marlin.png" },
@@ -82,8 +83,7 @@ function showCatch(catchRecord) {
 
 function estimateLengthInches(fish, weight) {
   const weightProgress = Math.max(0, Math.min(1, (weight - fish.min) / (fish.max - fish.min)));
-  // Weight grows faster than length, so use a cube-root curve to infer a
-  // representative fish length from the selected species and catch weight.
+  // Weight grows faster than length, so use a cube-root curve to infer a representative fish length from the selected species and catch weight
   return fish.lengthMin + (fish.lengthMax - fish.lengthMin) * Math.cbrt(weightProgress);
 }
 
@@ -218,7 +218,8 @@ function getFishSpriteBounds(fish) {
   const sprite = fishSprites.get(fish.image);
   if (!sprite?.complete || !sprite.naturalWidth) return null;
 
-  // Fish art files have different transparent margins, so we need to find the actual pixel bounds of the fish sprite. This is done by drawing the sprite to a scratch canvas and reading its pixel data.
+  // Fish art files have different transparent margins, so we need to find the actual pixel bounds of the fish sprite
+    // This is done by drawing the sprite to a scratch canvas and reading its pixel data
   const scratchCanvas = document.createElement("canvas");
   scratchCanvas.width = sprite.naturalWidth;
   scratchCanvas.height = sprite.naturalHeight;
@@ -249,7 +250,7 @@ function getFishSpriteBounds(fish) {
       return bounds;
     }
   } catch {
-    // A normal full-image draw is a safe fallback if pixel data is unavailable.
+    // A normal full-image draw is a safe fallback if pixel data is unavailable
   }
 
   const bounds = { x: 0, y: 0, width: sprite.naturalWidth, height: sprite.naturalHeight };
@@ -285,7 +286,7 @@ function drawVerticalFish(catchRecord, centerX, topY, length) {
   const thickness = length * (bounds.height / bounds.width);
   context.save();
   context.translate(centerX, topY + length / 2);
-  // Rotating right makes the fish's head point down like its hanging
+  // Rotating fish to the right so it simulates fish hanging on weigh scale
   context.rotate(Math.PI / 2);
   context.drawImage(
     sprite,
@@ -309,9 +310,8 @@ function getLargestCatch() {
 }
 
 function hangingLengthScale(catchRecord) {
-  // The hanging fish is the scene's true scale reference. Do not enlarge a
-  // small first catch to fill the station; a 28-inch mackerel should read much
-  // smaller than a 10–12 ft marlin
+  // The hanging fish is the scene's true scale reference. 
+  // Do not enlarge a small first catch to fill the station; a 28-inch mackerel should read much smaller than a 10–12 ft marlin :p
   return Math.max(0.1, Math.min(1, getCatchLength(catchRecord) / WEIGH_STATION_REFERENCE_LENGTH));
 }
 
@@ -358,7 +358,7 @@ function drawWeighStation(opacity) {
     const dockRight = projectX(1550);
     const dockTop = projectY(685);
     const dockBottom = projectY(875);
-    // Never expand a fish merely because fewer catches exist
+    // Never expand a fish merely because fewer catches exist!!
     const cellWidth = (dockRight - dockLeft) / MAX_DOCK_CATCHES;
     const cellHeight = dockBottom - dockTop;
     const firstSlot = (MAX_DOCK_CATCHES - dockCatches.length) / 2;
@@ -393,18 +393,13 @@ function drawScene() {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (event.metaKey || event.ctrlKey || event.altKey) return;
-  if (event.code === "Space" || event.code === "Enter") {
-    event.preventDefault();
-    toggleTimer();
-  }
-  if (event.code === "KeyT") {
-    event.preventDefault();
-    addCatch();
-  }
-  if (event.code === "KeyY") {
-    event.preventDefault();
-    toggleWeighStation();
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  switch (event.key) {
+    case "1": event.preventDefault(); window.location.href = "../home/"; break;
+    case "2": event.preventDefault(); catchReveal.classList.remove("visible"); toggleTimer(); break;
+    case "3": event.preventDefault(); toggleWeighStation(); break;
+    case "4": event.preventDefault(); showOcean(); completeSession(); break;
+    case "5": event.preventDefault(); break;
   }
 }, true);
 

@@ -1,0 +1,8 @@
+{
+  "user": { "name": "Jack" },
+  "home": { "appOrder": ["wahoo-timer", "coming-soon"] },
+  "apps": [
+    { "id": "wahoo-timer", "name": "Wahoo Timer", "status": "active" },
+    { "id": "coming-soon", "name": "Coming Soon", "status": "inactive" }
+  ]
+}
