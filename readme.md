@@ -1,5 +1,5 @@
 # Raspberry PI 5 Device
-#### Version 0.2
+#### Version 0.3
 
 A Raspberry Pi-powered device starting on a home screen for navigating betweens apps
 

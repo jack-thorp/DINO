@@ -1,8 +1,8 @@
 
 const registry = {
   "wahoo-timer": {
-    route: "../device/",
-    icon: "../images/fishes/wahoo.png",
+    route: "../apps/wahoo-timer/",
+    icon: "../apps/wahoo-timer/images/fishes/wahoo.png",
   },
 };
 
@@ -85,7 +85,7 @@ async function init() {
     if (app.id === "wahoo-timer") {
       name.classList.add("logo-label");
       const logo = document.createElement("img");
-      logo.src = "../images/wahoo%20timer%20tile%20logo.png";
+      logo.src = "../apps/wahoo-timer/images/wahoo%20timer%20tile%20logo.png";
       logo.alt = app.name;
       name.replaceChildren(logo);
     }

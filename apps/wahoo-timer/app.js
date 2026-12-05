@@ -7,19 +7,19 @@ const DOCK_REFERENCE_LENGTH = 110;
 
 // contains types of fishes, link to image, and min/max weight and length for "scoring" and image rendering
 const fishTypes = [
-  { name: "Blue Marlin", min: 150, max: 700, lengthMin: 72, lengthMax: 144, image: "../images/fishes/blue marlin.png" },
-  { name: "White Marlin", min: 40, max: 150, lengthMin: 50, lengthMax: 98, image: "../images/fishes/white marlin.png" },
-  { name: "Yellowfin Tuna", min: 30, max: 200, lengthMin: 36, lengthMax: 84, image: "../images/fishes/yellowfin tuna.png" },
-  { name: "Bluefin Tuna", min: 150, max: 700, lengthMin: 60, lengthMax: 120, image: "../images/fishes/bluefin tuna.png" },
-  { name: "Sailfish", min: 40, max: 90, lengthMin: 60, lengthMax: 110, image: "../images/fishes/sailfish.png" },
-  { name: "King Mackerel", min: 10, max: 70, lengthMin: 30, lengthMax: 70, image: "../images/fishes/king mackerel.png" },
-  { name: "Tarpon", min: 60, max: 170, lengthMin: 48, lengthMax: 90, image: "../images/fishes/tarpon.png" },
-  { name: "Red Snapper", min: 5, max: 50, lengthMin: 18, lengthMax: 40, image: "../images/fishes/red snapper.png" },
-  { name: "Spanish Mackerel", min: 2, max: 10, lengthMin: 12, lengthMax: 30, image: "../images/fishes/spanish mackerel.png" },
-  { name: "Redfish", min: 5, max: 60, lengthMin: 20, lengthMax: 48, image: "../images/fishes/redfish.png" },
-  { name: "Wahoo", min: 15, max: 110, lengthMin: 36, lengthMax: 96, image: "../images/fishes/wahoo.png" },
-  { name: "Barracuda", min: 10, max: 50, lengthMin: 28, lengthMax: 60, image: "../images/fishes/barracuda.png" },
-  { name: "Mahi", min: 10, max: 55, lengthMin: 30, lengthMax: 60, image: "../images/fishes/mahi.png" },
+  { name: "Blue Marlin", min: 150, max: 700, lengthMin: 72, lengthMax: 144, image: "images/fishes/blue marlin.png" },
+  { name: "White Marlin", min: 40, max: 150, lengthMin: 50, lengthMax: 98, image: "images/fishes/white marlin.png" },
+  { name: "Yellowfin Tuna", min: 30, max: 200, lengthMin: 36, lengthMax: 84, image: "images/fishes/yellowfin tuna.png" },
+  { name: "Bluefin Tuna", min: 150, max: 700, lengthMin: 60, lengthMax: 120, image: "images/fishes/bluefin tuna.png" },
+  { name: "Sailfish", min: 40, max: 90, lengthMin: 60, lengthMax: 110, image: "images/fishes/sailfish.png" },
+  { name: "King Mackerel", min: 10, max: 70, lengthMin: 30, lengthMax: 70, image: "images/fishes/king mackerel.png" },
+  { name: "Tarpon", min: 60, max: 170, lengthMin: 48, lengthMax: 90, image: "images/fishes/tarpon.png" },
+  { name: "Red Snapper", min: 5, max: 50, lengthMin: 18, lengthMax: 40, image: "images/fishes/red snapper.png" },
+  { name: "Spanish Mackerel", min: 2, max: 10, lengthMin: 12, lengthMax: 30, image: "images/fishes/spanish mackerel.png" },
+  { name: "Redfish", min: 5, max: 60, lengthMin: 20, lengthMax: 48, image: "images/fishes/redfish.png" },
+  { name: "Wahoo", min: 15, max: 110, lengthMin: 36, lengthMax: 96, image: "images/fishes/wahoo.png" },
+  { name: "Barracuda", min: 10, max: 50, lengthMin: 28, lengthMax: 60, image: "images/fishes/barracuda.png" },
+  { name: "Mahi", min: 10, max: 55, lengthMin: 30, lengthMax: 60, image: "images/fishes/mahi.png" },
 ];
 
 const timerDisplay = document.querySelector("#timer");
@@ -42,13 +42,13 @@ let stationTarget = 0;
 const catches = [];
 
 const backgroundImage = new Image();
-backgroundImage.src = "../images/fishes/oceanBackground.png";
+backgroundImage.src = "images/fishes/oceanBackground.png";
 
 const boatImage = new Image();
-boatImage.src = "../images/fishes/boat.png";
+boatImage.src = "images/fishes/boat.png";
 
 const weighStationImage = new Image();
-weighStationImage.src = "../images/weigh station.png";
+weighStationImage.src = "images/weigh station.png";
 
 const fishSprites = new Map(
   fishTypes.map((fish) => {
@@ -109,6 +109,7 @@ function addCatch() {
   }
 
   showCatch(catchRecord);
+  saveCatch(catchRecord);
 }
 
 function showWeighStation() {
@@ -394,12 +395,16 @@ function drawScene() {
 
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (collectionDialog.open && event.key !== "1" && event.key !== "5") {
+    if (['2', '3', '4'].includes(event.key)) event.preventDefault();
+    return;
+  }
   switch (event.key) {
-    case "1": event.preventDefault(); window.location.href = "../home/"; break;
+    case "1": event.preventDefault(); leaveApp(); break;
     case "2": event.preventDefault(); catchReveal.classList.remove("visible"); toggleTimer(); break;
     case "3": event.preventDefault(); toggleWeighStation(); break;
     case "4": event.preventDefault(); showOcean(); completeSession(); break;
-    case "5": event.preventDefault(); break;
+    case "5": event.preventDefault(); toggleCollection(); break;
   }
 }, true);
 
@@ -416,3 +421,115 @@ new ResizeObserver(resizeCanvas).observe(canvas);
 resizeCanvas();
 updateTimer();
 drawScene();
+
+
+// All-time collection is stored by the local Python server, not in browser memory.
+const collectionDialog = document.querySelector("#collection-dialog");
+const collectionGrid = document.querySelector("#collection-grid");
+const collectionSummary = document.querySelector("#collection-summary");
+const storageStatus = document.querySelector("#storage-status");
+const collectionStatus = document.querySelector("#collection-status");
+let stats = {};
+let statsRevision = 0;
+let pending = [];
+let saving = false;
+let storageError = false;
+let leaving = false;
+const pendingKey = "wahoo-pending-catches-v1";
+try { pending = JSON.parse(localStorage.getItem(pendingKey) || "[]"); if (!Array.isArray(pending)) pending = []; } catch { pending = []; }
+function rememberPending() {
+  try { localStorage.setItem(pendingKey, JSON.stringify(pending)); }
+  catch { storageError = true; updateStorageStatus(); }
+}
+function updateStorageStatus() {
+  const text = storageError ? "Stats not synced — retrying locally" : pending.length ? "Saving catch stats…" : "";
+  storageStatus.textContent = text;
+  collectionStatus.textContent = text;
+}
+async function loadStats() {
+  const revision = statsRevision;
+  try {
+    const response = await fetch("/api/wahoo-timer/stats", {cache: "no-store"});
+    if (!response.ok) throw Error("Stats unavailable");
+    const data = await response.json();
+    if (revision === statsRevision) stats = data.fish;
+    storageError = false;
+  } catch (error) { console.error(error); storageError = true; }
+  updateStorageStatus();
+  renderCollection();
+}
+function saveCatch(record) {
+  const id = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  pending.push({id, fish: record.fish.name, weight: record.weight});
+  rememberPending();
+  updateStorageStatus();
+  flushCatches();
+}
+async function flushCatches() {
+  if (saving || !pending.length) return;
+  saving = true;
+  try {
+    while (pending.length) {
+      const response = await fetch("/api/wahoo-timer/catches", {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(pending[0]),
+        signal: AbortSignal.timeout(5000)
+      });
+      if (!response.ok) throw Error("Catch save failed");
+      stats = (await response.json()).fish;
+      statsRevision++;
+      pending.shift();
+      storageError = false;
+      rememberPending();
+      renderCollection();
+    }
+  } catch (error) { console.error(error); storageError = true; }
+  finally { saving = false; updateStorageStatus(); }
+}
+function renderCollection() {
+  collectionGrid.replaceChildren();
+  let discovered = 0, total = 0;
+  for (const fish of fishTypes) {
+    const entry = stats[fish.name] || {count: 0, recordWeightLb: null};
+    const caught = entry.count > 0;
+    discovered += Number(caught); total += entry.count;
+    const card = document.createElement("article");
+    card.className = "fish-card" + (caught ? "" : " undiscovered");
+    const image = document.createElement("canvas");
+    image.className = "collection-fish-art";
+    image.setAttribute("aria-hidden", "true");
+    const sprite = fishSprites.get(fish.image);
+    const draw = () => {
+      const bounds = getFishSpriteBounds(fish);
+      if (!bounds) return;
+      const scale = Math.min(1, 320 / Math.max(bounds.width, bounds.height));
+      image.width = Math.max(1, Math.round(bounds.width * scale));
+      image.height = Math.max(1, Math.round(bounds.height * scale));
+      image.getContext("2d").drawImage(sprite, bounds.x, bounds.y,
+        bounds.width, bounds.height, 0, 0, image.width, image.height);
+    };
+    if (sprite.complete) draw();
+    else sprite.addEventListener("load", draw, { once: true });
+    const info = document.createElement("div"); info.className = "fish-info";
+    const name = document.createElement("h3"); name.textContent = fish.name;
+    const count = document.createElement("p"); count.textContent = `Caught: ${entry.count}`;
+    const record = document.createElement("p"); record.textContent = caught ? `Best: ${entry.recordWeightLb.toFixed(1)} lb` : "Best: —";
+    info.append(name, count, record); card.append(image, info); collectionGrid.append(card);
+  }
+  collectionSummary.textContent = `${discovered} / ${fishTypes.length} species · ${total} total catches`;
+}
+function toggleCollection() {
+  if (collectionDialog.open) { collectionDialog.close(); return; }
+  renderCollection(); collectionDialog.showModal();
+  if (!saving) { if (pending.length) flushCatches(); else loadStats(); }
+}
+async function leaveApp() {
+  if (leaving) return;
+  leaving = true;
+  // Pending catches are also kept in localStorage so failed requests can retry on return.
+  await flushCatches();
+  location.href = "../../home/";
+}
+document.querySelector("#close-collection").addEventListener("click", () => collectionDialog.close());
+loadStats().then(flushCatches);
+setInterval(() => { if (pending.length) flushCatches(); }, 4000);
