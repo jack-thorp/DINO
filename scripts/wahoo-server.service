@@ -1,0 +1,16 @@
+[Unit]
+Description=Wahoo local application server
+After=local-fs.target
+
+[Service]
+Type=simple
+User=@DEVICE_USER@
+WorkingDirectory=@PROJECT_ROOT@
+ExecStart=/usr/bin/python3 @PROJECT_ROOT@/server.py
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+/* hide cursor */
+html, body, body *, dialog::backdrop {
+  cursor: none !important;
+}

@@ -530,6 +530,5 @@ async function leaveApp() {
   await flushCatches();
   location.href = "../../home/";
 }
-document.querySelector("#close-collection").addEventListener("click", () => collectionDialog.close());
 loadStats().then(flushCatches);
 setInterval(() => { if (pending.length) flushCatches(); }, 4000);
