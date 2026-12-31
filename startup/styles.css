@@ -1,0 +1,14 @@
+:root { color-scheme: dark; background: #000; }
+body { margin: 0; overflow: hidden; }
+main {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+main img {
+  width: 100vw;
+  height: 100dvh;
+  object-fit: contain;
+  display: block;
+}

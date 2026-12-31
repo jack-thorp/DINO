@@ -15,7 +15,7 @@ cd ~/Wahoo-Timer
 bash scripts/install-autostart.sh
 ```
 
-The installer uses the current Linux user and project path. It sets up the server, physical buttons, Chromium, 2-hour display timeout, hidden cursor and black startup background. Missing dependencies are installed as needed (internet required for installation only).
+The installer uses the current Linux user and project path. It sets up the server, physical buttons, Chromium, the 2-hour display timeout, hidden cursor, and the DINO warm-up splash. Missing dependencies (including Plymouth) are installed as needed; internet is required for installation only. It backs up the original boot configuration and Plymouth theme before changing them. Keep SSH enabled for recovery.
 
 Run `sudo raspi-config` and set Boot to Desktop and Auto Login to Enabled for the same user. Reboot:
 
@@ -23,7 +23,9 @@ Run `sudo raspi-config` and set Boot to Desktop and Auto Login to Enabled for th
 sudo reboot
 ```
 
-The device should open the home screen with physical buttons ready to use. No internet or SSH needed! The desktop panel and wallpaper are disabled. A brief blank screen or early OS boot graphics may still appear while the Pi starts.
+The intended sequence is a black screen while firmware initializes → DINO warm-up screen (Plymouth) → matching labwc background → matching Chromium warm-up page → home. The local launcher is checked before leaving the warm-up screen; Chromium still needs the Wayland graphical compositor, but the normal Pi wallpaper, desktop icons and panel are disabled. Brief black screens, display mode changes, recovery messages or firmware-level diagnostics may still appear; verify the result on the physical Pi. No internet is needed during normal operation.
+
+The splash works on Raspberry Pi OS with labwc, Plymouth and its script theme renderer. The installer rebuilds the initramfs and can take a few minutes. It does not reformat the SD card or change the GPIO wiring. Do not interrupt the installer or reboot until it finishes. If boot log suppression needs further tuning, SSH is available. The kernel's root device and unrelated boot arguments are preserved.
 
 ## Buttons
 
@@ -62,14 +64,14 @@ Replace `USERNAME` and `HOSTNAME` with your Pi's login and hostname.
 Run from the project folder on your computer:
 
 ```bash
-scp -r config.json kiosk.css server.py home apps images scripts USERNAME@HOSTNAME.local:~/Wahoo-Timer/
+scp -r config.json kiosk.css server.py home apps images shared startup scripts USERNAME@HOSTNAME.local:~/Wahoo-Timer/
 ```
 
-Don't copy `data/` over existing device stats. Restart the server for Python server changes. For button-controller or startup changes, rerun `bash scripts/install-autostart.sh` and reboot. The installer copies the GPIO controller to a root-owned location for the service to use; copying the source file alone will not update the running service.
+Don't copy `data/` over existing device stats. Each app and the homepage have a `buttons.json` file with the five displayed button actions. Update the corresponding JSON when changing the button behavior. The shared guide slides in at entry, holds for three seconds, then slides back out. To add a future app, include `shared/button-guide.css` and `shared/button-guide.js` with paths relative to the app and create a local `buttons.json` with keys `1` through `5`. Restart the server for Python server changes. For button-controller or startup changes, rerun `bash scripts/install-autostart.sh` and reboot. The installer copies the GPIO controller to a root-owned location for the service to use; copying the source file alone will not update the running service.
 
 ## Testing
 
-**Test on Windows/Mac:** Run `python server.py` (or `python3 server.py`) and open http://127.0.0.1:8000/home/.
+**Test on Windows/Mac:** Run `python server.py` (or `python3 server.py`) and open http://127.0.0.1:8000/startup/ to test the warm-up and automatic transition, or http://127.0.0.1:8000/home/ to open the launcher directly.
 
 **Simulate buttons via SSH:**
 
@@ -105,4 +107,4 @@ bash ~/Wahoo-Timer/scripts/disable-autostart.sh
 sudo reboot
 ```
 
-This disables both services and restores the desktop panel, wallpaper and regular cursor settings. Configuration backups remain available. SSH still works in kiosk mode.
+This disables both services, restores the previous Plymouth theme, boot parameters, desktop panel, wallpaper and regular cursor settings. The installer stores original boot settings in `/var/lib/dino-boot/state.json` and retains a restored copy in `last-restored.json`. If the boot files were independently edited since installation, the helper refuses to overwrite those newer edits; reconcile the files with the saved settings before retrying. SSH still works in kiosk mode. Before making boot changes, back up your SD card. If SSH is unavailable after a boot issue, use another computer to copy `config.txt.dino-backup` over `config.txt` and `cmdline.txt.dino-backup` over `cmdline.txt` on the boot partition (these are first-install recovery copies). The original Plymouth theme can then be restored using the documented disable script once the Pi is accessible.

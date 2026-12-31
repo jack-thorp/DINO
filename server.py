@@ -61,7 +61,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = Path(self.translate_path(self.path)).resolve()
         try: rel = path.relative_to(ROOT)
         except ValueError: return False
-        return bool(rel.parts) and (rel.parts[0] in ("home", "apps", "images") or rel in (Path("config.json"), Path("kiosk.css"))) and not any(part.startswith(".") for part in rel.parts)
+        return bool(rel.parts) and (rel.parts[0] in ("home", "apps", "images", "shared", "startup") or rel in (Path("config.json"), Path("kiosk.css"))) and not any(part.startswith(".") for part in rel.parts)
 
     def do_HEAD(self):
         if not self.allowed_file(): self.send_error(404); return

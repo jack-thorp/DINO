@@ -123,17 +123,3 @@ init().catch((error) => {
   console.error(error);
   message.textContent = "Unable to load configuration.";
 });
-
-const clock = document.querySelector("#clock");
-const timeFormat = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-});
-
-function updateClock() {
-  clock.textContent = timeFormat.format(new Date());
-}
-
-updateClock();
-setInterval(updateClock, 1000);

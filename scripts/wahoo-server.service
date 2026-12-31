@@ -1,6 +1,7 @@
 [Unit]
 Description=Wahoo local application server
 After=local-fs.target
+Before=display-manager.service
 
 [Service]
 Type=simple

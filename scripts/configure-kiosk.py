@@ -12,7 +12,10 @@ LAUNCH = f"bash {shlex.quote(str(Path(__file__).resolve().parent / 'start-kiosk.
 LEGACY_LAUNCH = re.compile(r'bash /[^\s]+/Wahoo-Timer/scripts/start-kiosk\.sh &')
 HIDE = '(sleep 10; wtype -M alt -M logo h -m logo -m alt) &'  # migrate old entry
 HIDE_EARLY = 'wtype -M alt -M logo h -m logo -m alt || true'
-BLACK = "swaybg -c '#000000' &"
+BLACK = "swaybg -c '#000000' &"  # migrate legacy entry
+SPLASH_PATH = Path(__file__).resolve().parent.parent / 'images' / 'DINO startup.png'
+SPLASH = f"swaybg -i {shlex.quote(str(SPLASH_PATH))} -m contain -c '#000000' &"
+LEGACY_SPLASH = re.compile(r"^swaybg -i .*/Wahoo-Timer/images/DINO startup\.png['\"]? -m contain -c '#000000' &$")
 DESKTOP = '/usr/bin/lwrespawn /usr/bin/pcmanfm --desktop --profile LXDE-pi &'
 DESKTOP_MARK = '# Wahoo disabled desktop: '
 ENV_BEGIN = '# Wahoo invisible cursor begin'
@@ -21,7 +24,7 @@ PANEL = '/usr/bin/lwrespawn /usr/bin/wf-panel-pi &'
 PANEL_MARK = '# Wahoo disabled panel: '
 KEY = '    <keybind key="A-W-h">\n      <action name="HideCursor" />\n    </keybind>\n'
 IDLE = re.compile(r"\s*(?:/usr/bin/)?swayidle\s+-w\s+timeout\s+\d+\s+'wlopm --off \\?\*'\s+resume\s+'wlopm --on \\?\*'\s*&\s*")
-MARKERS = {'# Wahoo Timer kiosk', '# Wahoo display idle timeout', '# Wahoo hide cursor', '# Wahoo black background'}
+MARKERS = {'# Wahoo Timer kiosk', '# Wahoo display idle timeout', '# Wahoo hide cursor', '# Wahoo black background', '# DINO startup background'}
 
 
 def update(path, content):
@@ -43,13 +46,13 @@ def user_settings(home, system_rc, timeout=None):
     kept = []
     for line in lines:
         stripped = line.strip()
-        if stripped in MARKERS or stripped in (LAUNCH, HIDE, HIDE_EARLY, BLACK) or LEGACY_LAUNCH.fullmatch(stripped) or IDLE.fullmatch(line):
+        if stripped in MARKERS or stripped in (LAUNCH, HIDE, HIDE_EARLY, BLACK, SPLASH) or LEGACY_SPLASH.fullmatch(stripped) or LEGACY_LAUNCH.fullmatch(stripped) or IDLE.fullmatch(line):
             continue
         if timeout is not None and not stripped.startswith('#') and re.search(r'\bswayidle\b', line):
             raise SystemExit('Unrecognized swayidle entry; inspect user autostart before changing it.')
         kept.append(line)
     if timeout is not None:
-        kept = ['# Wahoo hide cursor', HIDE_EARLY, '# Wahoo black background', BLACK] + kept
+        kept = ['# Wahoo hide cursor', HIDE_EARLY, '# DINO startup background', SPLASH] + kept
         kept += ['# Wahoo Timer kiosk', LAUNCH, '# Wahoo display idle timeout',
                  f"swayidle -w timeout {timeout} 'wlopm --off \\*' resume 'wlopm --on \\*' &"]
     text = rc.read_text() if rc.exists() else system_rc.read_text()

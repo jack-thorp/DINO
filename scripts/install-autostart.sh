@@ -11,7 +11,7 @@ if [[ "$ROOT" != "$HOME/Wahoo-Timer" || ! "$ROOT" =~ ^[a-zA-Z0-9_./-]+$ || ! "$D
 fi
 TIMEOUT="${1:-7200}"
 if [[ ! "$TIMEOUT" =~ ^[1-9][0-9]*$ ]]; then echo 'Timeout must be positive seconds.' >&2; exit 1; fi
-for f in server.py kiosk.css home/index.html home/styles.css scripts/start-kiosk.sh scripts/button-controller.py scripts/wahoo-buttons.service; do
+for f in server.py kiosk.css home/index.html home/styles.css home/app.js home/buttons.json apps/wahoo-timer/buttons.json apps/wahoo-timer/index.html shared/button-guide.js shared/button-guide.css startup/app.js startup/styles.css scripts/start-kiosk.sh scripts/button-controller.py scripts/wahoo-buttons.service scripts/configure-boot.py scripts/plymouth/dino.plymouth scripts/plymouth/dino.script startup/index.html "images/DINO startup.png" "images/DINO logo.png"; do
     [[ -f "$ROOT/$f" ]] || { echo "Missing $ROOT/$f" >&2; exit 1; }
 done
 for cmd in chromium labwc python3; do
@@ -25,7 +25,11 @@ if ! /usr/bin/python3 -c 'import evdev' 2>/dev/null; then missing+=(python3-evde
 for module in gpiozero lgpio; do
     if ! /usr/bin/python3 -c "import $module" 2>/dev/null; then missing+=("python3-$module"); fi
 done
+if ! command -v plymouth-set-default-theme >/dev/null; then missing+=(plymouth); fi
+# The script theme renderer is provided by this package on Raspberry Pi OS.
+if ! dpkg-query -W -f='${Status}' plymouth-themes 2>/dev/null | grep -q 'install ok installed'; then missing+=(plymouth-themes); fi
 if (( ${#missing[@]} )); then sudo apt-get install -y "${missing[@]}"; fi
+sudo /usr/bin/python3 "$ROOT/scripts/configure-boot.py" install
 python3 "$ROOT/scripts/configure-kiosk.py" user "$TIMEOUT"
 sudo /usr/bin/python3 "$ROOT/scripts/configure-kiosk.py" panel disable
 # Generate the service using the current desktop user and project path.
@@ -41,4 +45,4 @@ sudo install -m 644 "$ROOT/scripts/button-controller.py" /usr/local/lib/wahoo/bu
 sudo install -m 644 "$ROOT/scripts/wahoo-buttons.service" /etc/systemd/system/wahoo-buttons.service
 sudo systemctl daemon-reload
 sudo systemctl enable wahoo-server.service wahoo-buttons.service
-echo "Startup installed. Idle timeout: $TIMEOUT seconds. Ensure Desktop Auto Login is enabled for $DEVICE_USER, then reboot"
+echo "DINO quiet startup installed. Idle timeout: $TIMEOUT seconds. Ensure Desktop Auto Login is enabled for $DEVICE_USER, then reboot"

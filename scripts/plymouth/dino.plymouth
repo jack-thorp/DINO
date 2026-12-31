@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=DINO
+Description=DINO warm-up screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dino
+ScriptFile=/usr/share/plymouth/themes/dino/dino.script

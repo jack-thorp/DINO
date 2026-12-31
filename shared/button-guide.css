@@ -1,0 +1,56 @@
+/* Temporary, non-interactive overlay shared by the launcher and apps. */
+.dino-button-guide {
+  position: fixed;
+  z-index: 1000;
+  top: 50%;
+  left: 0;
+  width: clamp(140px, 23vw, 180px);
+  max-width: 85vw;
+  max-height: 94dvh;
+  overflow: hidden;
+  box-sizing: border-box;
+  margin: 0;
+  padding: clamp(9px, 2.4vmin, 16px);
+  border: 1px solid #ffffff24;
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  background: #091218f2;
+  color: #f5f8f5;
+  box-shadow: 5px 5px 24px #0007;
+  font-family: system-ui, sans-serif;
+  text-align: left;
+  pointer-events: none;
+  transform: translate(-110%, -50%);
+  visibility: hidden;
+}
+.dino-button-guide.is-visible {
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition: transform 360ms cubic-bezier(.22,.75,.25,1);
+}
+.dino-button-guide.is-exiting {
+  visibility: visible;
+  transform: translate(-110%, -50%);
+  transition: transform 360ms cubic-bezier(.55,.05,.8,.4);
+}
+.dino-button-guide dl {
+  display: grid;
+  gap: clamp(5px, 1.8vmin, 11px);
+  margin: 0;
+}
+.dino-button-guide dt {
+  color: #a9d486;
+  font-size: clamp(10px, 2.5vmin, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.dino-button-guide dd {
+  margin: 2px 0 0;
+  font-size: clamp(11px, 2.8vmin, 17px);
+  font-weight: 500;
+  line-height: 1.25;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dino-button-guide.is-visible,
+  .dino-button-guide.is-exiting { transition: none; }
+}

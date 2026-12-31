@@ -1,0 +1,13 @@
+// Fit the exact same graphic used by labwc and Chromium, on black.
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+if (Plymouth.GetMode() != "shutdown") {
+    image = Image("startup.png");
+    width = Window.GetWidth();
+    height = Window.GetHeight();
+    scale = Math.Min(width / image.GetWidth(), height / image.GetHeight());
+    image = image.Scale(Math.Int(image.GetWidth() * scale), Math.Int(image.GetHeight() * scale));
+    splash = Sprite(image);
+    splash.SetX((width - image.GetWidth()) / 2);
+    splash.SetY((height - image.GetHeight()) / 2);
+}
