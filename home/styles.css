@@ -37,13 +37,25 @@ h1 {
   text-shadow: 0 3px 12px #0003;
 }
 
-#dino-logo {
+.home-brand {
+  position: relative;
   display: block;
-  width: clamp(32px, 8.5vmin, 50px);
-  height: clamp(32px, 8.5vmin, 50px);
-  object-fit: contain;
+  width: clamp(34px, 8.5vmin, 46px);
+  height: clamp(32px, 8vmin, 44px);
+  overflow: hidden;
   align-self: center;
-  flex-shrink: 0;
+  flex: none;
+}
+#dino-logo {
+  /* The transparent asset has padding; reveal a compact, readable silhouette. */
+  position: absolute;
+  width: clamp(49px, 12vmin, 66px);
+  height: clamp(49px, 12vmin, 66px);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #0009);
 }
 
 #apps {
@@ -149,3 +161,78 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .tile { transition: none; }
 }
+
+#settings-dialog {
+  width: min(90vw, 650px);
+  max-height: 93dvh;
+  margin: auto;
+  padding: clamp(12px, 3.5vmin, 24px);
+  border: 1px solid #ffffff40;
+  border-radius: 16px;
+  background: #101c28;
+  color: #f7f8fa;
+  box-shadow: 0 16px 48px #0009;
+}
+#settings-dialog::backdrop { background: #000a; }
+#settings-title {
+  margin: 0 0 clamp(10px, 3vmin, 20px);
+  font-size: clamp(22px, 5.5vmin, 32px);
+  letter-spacing: -0.04em;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 29%);
+  gap: clamp(10px, 3vmin, 20px);
+}
+.settings-content { min-width: 0; }
+.setting-row {
+  font: inherit;
+  font-size: clamp(14px, 3.5vmin, 22px);
+  color: inherit;
+  background: #ffffff0b;
+  border: 1px solid #ffffff22;
+  border-radius: 9px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: clamp(10px, 3vmin, 18px);
+}
+.setting-row.selected { background: #d0f0b91c; border: 2px solid #a9d486; }
+.setting-row strong { color: #bbdf9d; }
+.brightness-track {
+  height: clamp(5px, 1.5vmin, 9px);
+  margin: 12px 3px;
+  overflow: hidden;
+  background: #ffffff20;
+  border-radius: 100px;
+}
+#brightness-meter {
+  height: 100%;
+  background: #a9d486;
+  border-radius: inherit;
+  width: 100%;
+  transition: width 120ms;
+}
+#brightness-editor:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#brightness-editor button {
+  font: inherit;
+  font-size: 22px;
+  color: inherit;
+  background: #ffffff12;
+  border: 1px solid #ffffff40;
+  border-radius: 7px;
+  min-width: 42px;
+  min-height: 38px;
+}
+#brightness-editor button:disabled { opacity: 0.4; }
+#brightness-editor span, #brightness-status { font-size: clamp(11px, 2.8vmin, 15px); }
+#brightness-status { min-height: 2.5em; margin: 7px 0 10px; color: #acbece; }
+.settings-commands {
+  border-left: 1px solid #ffffff20;
+  padding-left: clamp(10px, 3vmin, 18px);
+}
+.settings-commands dl { display: grid; gap: clamp(6px, 1.8vmin, 12px); margin: 0; }
+.settings-commands dt { font-size: clamp(10px, 2.5vmin, 13px); color: #a9d486; font-weight: 700; }
+.settings-commands dd { font-size: clamp(12px, 3vmin, 17px); margin: 2px 0 0; }

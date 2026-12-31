@@ -2,3 +2,15 @@
 html, body, body *, dialog::backdrop {
   cursor: none !important;
 }
+
+/* Visual fallback only when the Pi's compositor cannot set display gamma. */
+:root { --dino-dim-opacity: 0; }
+body::after, dialog::after {
+  content: "";
+  inset: 0;
+  background: rgba(0, 0, 0, var(--dino-dim-opacity));
+  pointer-events: none;
+  z-index: 2147483647;
+}
+body::after { position: fixed; }
+dialog::after { position: absolute; border-radius: inherit; }

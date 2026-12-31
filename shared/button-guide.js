@@ -1,64 +1,57 @@
-/* Each page supplies its own buttons.json. No changes to physical input handling. */
+/* The server renders this page's buttons.json into an accessible guide.
+   Replay when the page is visible, including back/forward navigation. */
 (() => {
-  const HOLD_MS = 3000;
-  const SLIDE_MS = 360;
-  let guide;
+  const guide = document.querySelector("[data-dino-button-guide]");
+  if (!guide) return;
   let generation = 0;
-  let timers = [];
-  function clearGuide() {
-    timers.forEach(clearTimeout);
-    timers = [];
-    guide?.remove();
-    guide = undefined;
-  }
-  function later(fn, delay) { timers.push(setTimeout(fn, delay)); }
+  let pending = false;
 
-  async function showGuide() {
-    const request = ++generation;
-    clearGuide();
-    try {
-      const response = await fetch("./buttons.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("Button guide unavailable");
-      const actions = await response.json();
-      const keys = ["1", "2", "3", "4", "5"];
-      if (!keys.every(key => typeof actions[key] === "string" && actions[key].trim())) {
-        throw new Error("Expected an action for each button, 1–5");
-      }
-      if (request !== generation) return;
-      guide = document.createElement("aside");
-      guide.className = "dino-button-guide";
-      guide.setAttribute("aria-label", "Button controls");
-      const list = document.createElement("dl");
-      for (const key of keys) {
-        const item = document.createElement("div");
-        const label = document.createElement("dt");
-        label.textContent = `Button ${key}`;
-        const action = document.createElement("dd");
-        action.textContent = actions[key];
-        item.append(label, action);
-        list.append(item);
-      }
-      guide.append(list);
-      document.body.append(guide);
-      // Paint the offscreen position first so the opening transition is visible.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (request !== generation || !guide) return;
-        guide.classList.add("is-visible");
-        const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : SLIDE_MS;
-        later(() => {
-          guide.classList.remove("is-visible");
-          guide.classList.add("is-exiting");
-          later(clearGuide, duration);
-        }, HOLD_MS + duration);
-      }));
-    } catch (error) {
-      // A missing or invalid guide must never stop the app from opening.
-      console.warn("DINO button guide:", error);
+  function hideGuide() {
+    generation++;
+    guide.hidden = true;
+    guide.classList.remove("is-playing");
+  }
+
+  function playGuide() {
+    hideGuide();
+    if (document.visibilityState !== "visible") {
+      pending = true;
+      return;
     }
+    pending = false;
+    const current = generation;
+    guide.hidden = false;
+    // Separate frames guarantee a fresh animation, even following BFCache.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (generation === current && !guide.hidden) {
+        guide.classList.add("is-playing");
+      }
+    }));
   }
 
-  showGuide();
-  // Browser back/forward can restore a cached page without rerunning scripts.
-  addEventListener("pageshow", event => { if (event.persisted) showGuide(); });
-  addEventListener("pagehide", () => { generation++; clearGuide(); });
+  guide.addEventListener("animationend", event => {
+    if (event.target === guide && event.animationName === "dino-guide-slide") {
+      hideGuide();
+    }
+    if (event.target === guide && event.animationName === "dino-guide-still") {
+      hideGuide();
+    }
+  });
+  addEventListener("pageshow", playGuide);
+  addEventListener("dino:hide-guide", () => { pending = false; hideGuide(); });
+  addEventListener("pagehide", () => {
+    pending = false;
+    hideGuide();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") {
+      // If the screen wasn't visible for the full guide, replay on return.
+      if (!guide.hidden) pending = true;
+      hideGuide();
+    } else if (pending) {
+      playGuide();
+    }
+  });
+  // Also work if the shared script is injected after the page has loaded.
+  if (document.readyState === "complete") playGuide();
 })();

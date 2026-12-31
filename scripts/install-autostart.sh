@@ -11,9 +11,12 @@ if [[ "$ROOT" != "$HOME/Wahoo-Timer" || ! "$ROOT" =~ ^[a-zA-Z0-9_./-]+$ || ! "$D
 fi
 TIMEOUT="${1:-7200}"
 if [[ ! "$TIMEOUT" =~ ^[1-9][0-9]*$ ]]; then echo 'Timeout must be positive seconds.' >&2; exit 1; fi
-for f in server.py kiosk.css home/index.html home/styles.css home/app.js home/buttons.json apps/wahoo-timer/buttons.json apps/wahoo-timer/index.html shared/button-guide.js shared/button-guide.css startup/app.js startup/styles.css scripts/start-kiosk.sh scripts/button-controller.py scripts/wahoo-buttons.service scripts/configure-boot.py scripts/plymouth/dino.plymouth scripts/plymouth/dino.script startup/index.html "images/DINO startup.png" "images/DINO logo.png"; do
+for f in server.py device_settings.py shared/device-settings.js home/settings.js scripts/display-controller.py kiosk.css home/index.html home/styles.css home/app.js home/buttons.json apps/wahoo-timer/buttons.json apps/wahoo-timer/index.html shared/button-guide.js shared/button-guide.css startup/app.js startup/styles.css scripts/start-kiosk.sh scripts/button-controller.py scripts/wahoo-buttons.service scripts/configure-boot.py scripts/plymouth/dino.plymouth scripts/plymouth/dino.script startup/index.html apps/wahoo-timer/app.js apps/wahoo-timer/styles.css "images/home background.png" "apps/wahoo-timer/images/fishes/wahoo.png" "images/DINO startup.png" "images/DINO logo.png"; do
     [[ -f "$ROOT/$f" ]] || { echo "Missing $ROOT/$f" >&2; exit 1; }
 done
+# SCP copies bytes unchanged; normalize Windows line endings in the source
+# files before installing the root-owned units and Plymouth theme.
+find "$ROOT/scripts" -type f \( -name '*.sh' -o -name '*.py' -o -name '*.service' -o -name '*.plymouth' -o -name '*.script' \) -exec sed -i 's/\r$//' {} +
 for cmd in chromium labwc python3; do
     command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }
 done
@@ -29,12 +32,25 @@ if ! command -v plymouth-set-default-theme >/dev/null; then missing+=(plymouth);
 # The script theme renderer is provided by this package on Raspberry Pi OS.
 if ! dpkg-query -W -f='${Status}' plymouth-themes 2>/dev/null | grep -q 'install ok installed'; then missing+=(plymouth-themes); fi
 if (( ${#missing[@]} )); then sudo apt-get install -y "${missing[@]}"; fi
+# Native Wayland gamma dimming is optional; the app has a visual fallback.
+if ! command -v gammastep >/dev/null; then
+    sudo apt-get install -y gammastep || echo 'Note: gammastep unavailable; DINO will use app dimming.'
+fi
+# Authorize only this exact orderly shutdown command for the kiosk user.
+SERVICE="$(mktemp)"
+POWER_RULE="$(mktemp)"
+trap 'rm -f "$SERVICE" "$POWER_RULE"' EXIT
+printf '# DINO managed single-press power button\n%s ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff\n' "$DEVICE_USER" > "$POWER_RULE"
+if sudo test -e /etc/sudoers.d/dino-poweroff && ! sudo cmp -s "$POWER_RULE" /etc/sudoers.d/dino-poweroff; then
+    echo 'Existing /etc/sudoers.d/dino-poweroff differs; inspect it before installing.' >&2
+    exit 1
+fi
+sudo visudo -cf "$POWER_RULE"
+sudo install -o root -g root -m 0440 "$POWER_RULE" /etc/sudoers.d/dino-poweroff
 sudo /usr/bin/python3 "$ROOT/scripts/configure-boot.py" install
 python3 "$ROOT/scripts/configure-kiosk.py" user "$TIMEOUT"
 sudo /usr/bin/python3 "$ROOT/scripts/configure-kiosk.py" panel disable
 # Generate the service using the current desktop user and project path.
-SERVICE="$(mktemp)"
-trap 'rm -f "$SERVICE"' EXIT
 sed -e "s|@DEVICE_USER@|$DEVICE_USER|g" -e "s|@PROJECT_ROOT@|$ROOT|g" \
     "$ROOT/scripts/wahoo-server.service" > "$SERVICE"
 sudo install -m 644 "$SERVICE" /etc/systemd/system/wahoo-server.service

@@ -14,7 +14,7 @@ async function startDino() {
       const config = await responses[1].json();
       if (!Array.isArray(config.apps) || !Array.isArray(config.home?.appOrder)) throw new Error("Invalid configuration");
       await delay(Math.max(0, minimumDisplayMs - (performance.now() - started)));
-      location.replace("../home/");
+      location.replace("../home/?v=070");
       return;
     } catch {
       await delay(1000);

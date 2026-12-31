@@ -1,7 +1,7 @@
 
 const registry = {
   "wahoo-timer": {
-    route: "../apps/wahoo-timer/",
+    route: "../apps/wahoo-timer/?v=070",
     icon: "../apps/wahoo-timer/images/fishes/wahoo.png",
   },
 };
@@ -104,7 +104,10 @@ async function init() {
 }
 
 window.addEventListener("keydown", (event) => {
-  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || !apps.length) return;
+  if (window.dinoHomeSettings.handleKey(event)) return;
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === "5") { event.preventDefault(); window.dinoHomeSettings.open(); return; }
+  if (!apps.length) return;
 
   switch (event.key) {
     case "1": event.preventDefault(); choose(0); break;
@@ -115,7 +118,6 @@ window.addEventListener("keydown", (event) => {
     case "4":
     case "Enter":
     case " ": event.preventDefault(); launch(); break;
-    case "5": event.preventDefault(); break;
   }
 });
 

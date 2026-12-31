@@ -5,22 +5,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Home</title>
-    <link rel="stylesheet" href="styles.css?v=6" />
-    <link rel="stylesheet" href="../kiosk.css?v=1" />
-    <link rel="stylesheet" href="../shared/button-guide.css?v=1" />
+    <link rel="stylesheet" href="styles.css?v=070" />
+    <link rel="stylesheet" href="../kiosk.css?v=070" />
+    <link rel="stylesheet" href="../shared/button-guide.css?v=070" />
   </head>
   <body>
     <main>
       <header>
         <h1 id="greeting">Welcome!</h1>
-        <img id="dino-logo" src="../images/DINO%20logo.png" alt="DINO" />
+        <span class="home-brand"><img id="dino-logo" src="../images/DINO%20logo.png?v=070" alt="DINO" /></span>
       </header>
 
       <section id="apps" aria-label="Applications"></section>
 
       <p id="message" role="status"></p>
     </main>
-    <script src="app.js?v=8"></script>
-    <script src="../shared/button-guide.js?v=1"></script>
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <div class="settings-layout">
+        <section class="settings-content" aria-label="Device settings">
+          <button class="setting-row" type="button" data-setting="brightness">
+            <span>Brightness</span><strong id="brightness-value">100%</strong>
+          </button>
+          <div class="brightness-track" role="presentation"><div id="brightness-meter"></div></div>
+          <div id="brightness-editor" hidden>
+            <button type="button" data-adjust="-1" aria-label="Decrease brightness">−</button>
+            <span>Adjust brightness</span>
+            <button type="button" data-adjust="1" aria-label="Increase brightness">+</button>
+          </div>
+          <p id="brightness-status" role="status"></p>
+          <button class="setting-row" type="button" data-setting="close">Done<span aria-hidden="true">›</span></button>
+        </section>
+        <aside class="settings-commands" aria-label="Button controls">
+          <dl>
+            <div><dt>Button 1</dt><dd data-command>Back / Exit</dd></div>
+            <div><dt>Button 2</dt><dd data-command>Move up</dd></div>
+            <div><dt>Button 3</dt><dd data-command>Move down</dd></div>
+            <div><dt>Button 4</dt><dd data-command>Select</dd></div>
+            <div><dt>Button 5</dt><dd data-command>Exit</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </dialog>
+    <!-- DINO_BUTTON_GUIDE -->
+    <script src="../shared/device-settings.js?v=070"></script>
+    <script src="settings.js?v=070"></script>
+    <script src="app.js?v=070"></script>
+    <script src="../shared/button-guide.js?v=070"></script>
   </body>
 </html>

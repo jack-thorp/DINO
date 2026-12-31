@@ -7,7 +7,6 @@ files changed independently since installation.
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -120,15 +119,26 @@ def install(config, cmdline):
                 backup.write_text(content)
     # Root-owned theme assets; do not point initramfs at a user-writable path.
     THEME.mkdir(mode=0o755, parents=True, exist_ok=True)
+    assets_changed = False
     for source, filename in [
         (PROJECT / "scripts/plymouth/dino.plymouth", "dino.plymouth"),
         (PROJECT / "scripts/plymouth/dino.script", "dino.script"),
         (PROJECT / "images/DINO startup.png", "startup.png"),
     ]:
         target = THEME / filename
-        shutil.copyfile(source, target)
+        # Normalize theme text even when a Windows checkout was copied by SCP.
+        content = (source.read_text(encoding="utf-8-sig").encode("utf-8")
+                   if source.suffix in {".plymouth", ".script"} else source.read_bytes())
+        if not target.exists() or target.read_bytes() != content:
+            target.write_bytes(content)
+            assets_changed = True
         target.chmod(0o644)
     before_config, before_cmdline = config.read_text(), cmdline.read_text()
+    if (previous_theme == "dino" and not assets_changed
+            and before_config == state["config_updated"]
+            and before_cmdline == state["cmdline_updated"]):
+        print("DINO quiet boot already configured; no initramfs rebuild needed.")
+        return
     try:
         write_if_changed(config, state["config_updated"])
         write_if_changed(cmdline, state["cmdline_updated"])
